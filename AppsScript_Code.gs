@@ -15,29 +15,32 @@ const DRIVE_FOLDER_NAME = 'HCA Locum Credentialing Submissions';
 
 function doPost(e) {
   try {
-    const params = e.parameter;
-    const files = e.files; // Apps Script Web Apps surface uploaded files via e.files when form-encoded as multipart
+    // The frontend sends a single JSON body (not multipart/form-data) —
+    // Apps Script Web Apps don't reliably receive file uploads via
+    // multipart from a browser fetch() call, so files are base64-encoded
+    // and included directly in the JSON payload instead.
+    const data = JSON.parse(e.postData.contents);
 
-    const firstName = params.firstName || 'Unknown';
-    const lastName = params.lastName || 'Candidate';
-    const email = params.email || '';
-    const phone = params.phone || '';
-    const jurisdiction = params.jurisdiction || '';
-    const specType = params.specType || '';
-    const checklistSummary = params.checklistSummary || '';
+    const firstName = data.firstName || 'Unknown';
+    const lastName = data.lastName || 'Candidate';
+    const email = data.email || '';
+    const phone = data.phone || '';
+    const jurisdiction = data.jurisdiction || '';
+    const specType = data.specType || '';
+    const checklistSummary = data.checklistSummary || '';
+    const files = data.files || []; // [{docId, docName, filename, mimeType, base64}, ...]
 
     const candidateFolder = getOrCreateCandidateFolder(firstName, lastName);
 
-    // Save each uploaded file and collect links
+    // Decode each base64 file and save it into the candidate's Drive folder
     const fileLinks = [];
-    for (const key in files) {
-      if (!key.startsWith('file_')) continue;
-      const blob = files[key];
-      if (!blob || blob.getBytes().length === 0) continue;
+    files.forEach(f => {
+      if (!f.base64) return;
+      const bytes = Utilities.base64Decode(f.base64);
+      const blob = Utilities.newBlob(bytes, f.mimeType, f.filename);
       const driveFile = candidateFolder.createFile(blob);
-      const docLabel = key.replace('file_', '');
-      fileLinks.push(`${docLabel}: ${driveFile.getUrl()}`);
-    }
+      fileLinks.push(`${f.docName}: ${driveFile.getUrl()}`);
+    });
 
     // Build email body
     const subject = `New Locum Credentialing Submission — ${firstName} ${lastName} (${jurisdiction})`;

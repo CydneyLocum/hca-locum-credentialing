@@ -815,6 +815,19 @@ function updateSummary(docs) {
 
 /* ---------------- SUBMIT ---------------- */
 
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      // result is "data:<mime>;base64,<data>" — strip the prefix
+      const base64 = reader.result.split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 document.getElementById('submitBtn').addEventListener('click', async () => {
   const firstName = document.getElementById('firstName').value.trim();
   const lastName = document.getElementById('lastName').value.trim();
@@ -841,31 +854,60 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     }
 
     const docs = buildDocList(state.jurisdiction, state.specType);
-    const formData = new FormData();
-    formData.append('firstName', firstName);
-    formData.append('lastName', lastName);
-    formData.append('email', email);
-    formData.append('phone', document.getElementById('candPhone').value.trim());
-    formData.append('jurisdiction', state.jurisdiction);
-    formData.append('specType', state.specType);
 
+    // Google Apps Script Web Apps don't reliably receive files sent via
+    // multipart/form-data from a browser fetch() call — text fields arrive
+    // fine but file bytes get dropped. The reliable workaround is to
+    // base64-encode each file and send everything as plain JSON instead.
+    const filesPayload = [];
     const checklistSummary = [];
-    docs.forEach(doc => {
+
+    for (const doc of docs) {
       const rec = state.docs[doc.id];
-      const fileField = 'file_' + doc.id;
       let status = 'Missing';
       if (rec.file) {
-        formData.append(fileField, rec.file, rec.file.name);
+        const base64 = await fileToBase64(rec.file);
+        filesPayload.push({
+          docId: doc.id,
+          docName: doc.name,
+          filename: rec.file.name,
+          mimeType: rec.file.type || 'application/octet-stream',
+          base64: base64,
+        });
         status = 'Uploaded: ' + rec.file.name;
       } else if (rec.alreadySent) {
         status = 'Already sent (on file with Cydney)';
       }
       checklistSummary.push(`${doc.name}: ${status}`);
-    });
-    formData.append('checklistSummary', checklistSummary.join('\n'));
+    }
 
-    const res = await fetch(SCRIPT_URL, { method: 'POST', body: formData });
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      phone: document.getElementById('candPhone').value.trim(),
+      jurisdiction: state.jurisdiction,
+      specType: state.specType,
+      checklistSummary: checklistSummary.join('\n'),
+      files: filesPayload,
+    };
+
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      // Content-Type is deliberately text/plain: Apps Script doPost(e) reads
+      // e.postData.contents as a raw string regardless of header, but setting
+      // it to text/plain avoids the browser sending a CORS preflight request
+      // (which Apps Script Web Apps don't handle), keeping this a "simple"
+      // POST request.
+      body: JSON.stringify(payload),
+    });
     if (!res.ok) throw new Error('Network response was not ok');
+
+    const resultJson = await res.json().catch(() => null);
+    if (resultJson && resultJson.status === 'error') {
+      throw new Error(resultJson.message || 'Server reported an error.');
+    }
 
     showStep(4);
     window.scrollTo({top:0, behavior:'smooth'});
@@ -876,6 +918,7 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
     submitBtn.textContent = 'Send to Cydney at HCA';
   }
 });
+
 </script>
 <script src="config.js"></script>
 </body>
