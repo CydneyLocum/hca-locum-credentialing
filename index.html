@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCA Locum Credentialing — Document Collection</title>
+<style>
+  :root {
+    --navy: #2D1463;
+    --mid-purple: #4A2094;
+    --accent: #7B3FC8;
+    --lavender: #C9A8F0;
+    --lavender-pale: #F3ECFC;
+    --ink: #1F1640;
+    --grey: #6B6480;
+    --line: #E3D9F5;
+    --white: #FFFFFF;
+    --warn: #B45309;
+    --warn-bg: #FEF3E2;
+    --ok: #1C8754;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, var(--lavender-pale) 0%, #FBF9FE 320px, #FBF9FE 100%);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  header.top {
+    background: linear-gradient(120deg, var(--navy), var(--mid-purple));
+    padding: 28px 20px 26px;
+    color: white;
+  }
+
+  header.top .inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.2px;
+  }
+  .brand .sub {
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--lavender);
+    letter-spacing: 0.5px;
+  }
+
+  .progress-pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .step-track {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 18px 20px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .step-track .seg {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+    transition: background 0.3s;
+  }
+  .step-track .seg.active { background: var(--accent); }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 26px;
+    margin-top: 22px;
+    box-shadow: 0 4px 18px rgba(74, 32, 148, 0.06);
+  }
+
+  h1.page-title {
+    font-size: 23px;
+    margin: 0 0 6px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  p.page-sub {
+    margin: 0 0 22px;
+    color: var(--grey);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* State grid */
+  .state-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 480px) {
+    .state-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .state-btn {
+    border: 2px solid var(--line);
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px 8px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .state-btn:hover {
+    border-color: var(--accent);
+    background: var(--lavender-pale);
+  }
+  .state-btn.selected {
+    border-color: var(--accent);
+    background: var(--lavender-pale);
+    box-shadow: 0 0 0 3px rgba(123,63,200,0.12);
+  }
+  .state-btn .code {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--navy);
+    display: block;
+  }
+  .state-btn .name {
+    font-size: 11px;
+    color: var(--grey);
+    display: block;
+    margin-top: 3px;
+  }
+
+  /* Specialist toggle */
+  .seg-toggle {
+    display: flex;
+    background: var(--lavender-pale);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .seg-toggle button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .seg-toggle button.selected {
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 1px 4px rgba(74,32,148,0.15);
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 22px 0 8px;
+  }
+
+  .btn-primary {
+    background: var(--mid-purple);
+    color: white;
+    border: none;
+    padding: 14px 26px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    width: 100%;
+    margin-top: 26px;
+  }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-primary:disabled {
+    background: #D8D2E8;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--mid-purple);
+    border: none;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+  }
+
+  /* document checklist */
+  .doc-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .doc-item.complete {
+    border-color: #BFE5D2;
+    background: #F4FBF7;
+  }
+  .doc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .doc-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--navy);
+  }
+  .doc-name .req-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--accent);
+    background: var(--lavender-pale);
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+  .doc-note {
+    font-size: 13px;
+    color: var(--grey);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .status-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-chip.missing { background: var(--warn-bg); color: var(--warn); }
+  .status-chip.done { background: #E4F6EC; color: var(--ok); }
+
+  .doc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+  }
+
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--lavender-pale);
+    color: var(--mid-purple);
+    border: 1px solid var(--lavender);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .file-label:hover { background: #E9DDF9; }
+  .file-label input { display: none; }
+
+  .file-chosen {
+    font-size: 12.5px;
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .already-sent {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--grey);
+    cursor: pointer;
+    user-select: none;
+  }
+  .already-sent input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  .get-link {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .get-link:hover { text-decoration: underline; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin: 28px 0 12px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .summary-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--lavender-pale);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .summary-bar .count { color: var(--accent); }
+
+  .candidate-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .candidate-info .full { grid-column: 1 / -1; }
+  input[type="text"], input[type="email"] {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  input[type="text"]:focus, input[type="email"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  input::placeholder { color: #B3ABC8; }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--grey);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .back-link:hover { color: var(--mid-purple); }
+
+  .reminder-box {
+    background: var(--warn-bg);
+    border: 1px solid #F6DDB5;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #7A4A0A;
+    line-height: 1.5;
+    margin-top: 22px;
+  }
+  .reminder-box b { color: #5C3700; }
+
+  .success-screen {
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #E4F6EC;
+    color: var(--ok);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 30px;
+  }
+
+  .hidden { display: none !important; }
+
+  footer.foot {
+    text-align: center;
+    color: var(--grey);
+    font-size: 12px;
+    margin-top: 30px;
+  }
+
+  #submitError {
+    color: var(--warn);
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 8px;
+    vertical-align: -2px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="brand">HCA <span class="sub">LOCUM CREDENTIALING</span></div>
+    <div class="progress-pill" id="progressPill">Step 1 of 3</div>
+  </div>
+</header>
+<div class="step-track">
+  <div class="seg active" id="seg1"></div>
+  <div class="seg" id="seg2"></div>
+  <div class="seg" id="seg3"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- STEP 1: Where are you working -->
+  <div class="card" id="step1">
+    <h1 class="page-title">Where are you working?</h1>
+    <p class="page-sub">Select the state or territory of your current placement. Requirements for working with children checks, BLS and references vary by location, so we'll tailor your checklist to it.</p>
+
+    <div class="state-grid" id="stateGrid"></div>
+
+    <label class="field-label">Specialist or non-specialist psychiatrist?</label>
+    <div class="seg-toggle" id="specialistToggle">
+      <button data-val="specialist" class="selected">Specialist</button>
+      <button data-val="nonspecialist">Non-specialist</button>
+    </div>
+
+    <button class="btn-primary" id="toStep2" disabled>Continue</button>
+  </div>
+
+  <!-- STEP 2: Documents -->
+  <div class="card hidden" id="step2">
+    <a class="back-link" id="backTo1">&larr; Change state</a>
+    <h1 class="page-title">Your document checklist</h1>
+    <p class="page-sub" id="step2Sub"></p>
+
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <div id="docListContainer"></div>
+
+    <div class="reminder-box">
+      <b>One more thing — ID verification call.</b> As part of renewing your National Police Clearance, Cydney will schedule a quick video call with you to see your driver's licence and passport on screen. This confirms your identity for the clearance and only takes a couple of minutes — she'll be in touch to arrange a time.
+    </div>
+
+    <button class="btn-primary" id="toStep3">Continue to send documents</button>
+  </div>
+
+  <!-- STEP 3: Your details + submit -->
+  <div class="card hidden" id="step3">
+    <a class="back-link" id="backTo2">&larr; Back to checklist</a>
+    <h1 class="page-title">Almost done — your details</h1>
+    <p class="page-sub">So Cydney knows whose documents these are.</p>
+
+    <div class="candidate-info">
+      <div>
+        <label class="field-label" style="margin-top:0;">First name</label>
+        <input type="text" id="firstName" placeholder="Jane">
+      </div>
+      <div>
+        <label class="field-label" style="margin-top:0;">Last name</label>
+        <input type="text" id="lastName" placeholder="Smith">
+      </div>
+      <div class="full">
+        <label class="field-label" style="margin-top:0;">Email address</label>
+        <input type="email" id="candEmail" placeholder="jane.smith@email.com">
+      </div>
+      <div class="full">
+        <label class="field-label" style="margin-top:0;">Phone (optional)</label>
+        <input type="text" id="candPhone" placeholder="04xx xxx xxx">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="submitBtn">Send to Cydney at HCA</button>
+    <div id="submitError"></div>
+  </div>
+
+  <!-- STEP 4: Success -->
+  <div class="card hidden" id="step4">
+    <div class="success-screen">
+      <div class="success-icon">&#10003;</div>
+      <h1 class="page-title">Sent through to Cydney</h1>
+      <p class="page-sub">Thanks — your documents and checklist have been emailed to the HCA locum team. Cydney will be in touch if anything else is needed, including arranging your ID verification call.</p>
+    </div>
+  </div>
+
+  <footer class="foot">Healthcare Australia — Locum Psychiatry &nbsp;|&nbsp; Questions? Reply to the email this link was sent in.</footer>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+
+const STATES = [
+  { code: 'ACT', name: 'A.C.T.' },
+  { code: 'NSW', name: 'N.S.W.' },
+  { code: 'NT',  name: 'N.T.' },
+  { code: 'QLD', name: 'Qld' },
+  { code: 'SA',  name: 'S.A.' },
+  { code: 'TAS', name: 'Tas.' },
+  { code: 'VIC', name: 'Vic.' },
+  { code: 'WA',  name: 'W.A.' },
+];
+
+// State-specific rules per the HCA Mandatory & State Specific Requirements sheet (v30-May-2025)
+const STATE_RULES = {
+  ACT: { wwcc: 'role',      bls: false, refs: 2 },
+  NSW: { wwcc: 'essential', bls: true,  refs: { specialist: 2, nonspecialist: 3 } },
+  NT:  { wwcc: 'essential', bls: false, refs: 3, wwccNote: 'Required unless an exemption is granted by NT Health.' },
+  QLD: { wwcc: 'role',      bls: true,  refs: 2 },
+  SA:  { wwcc: 'role',      bls: true,  refs: 2 },
+  TAS: { wwcc: 'role',      bls: true,  refs: 2 },
+  VIC: { wwcc: 'essential', bls: true,  refs: 3 },
+  WA:  { wwcc: 'essential', bls: false, refs: 2 },
+};
+
+// Where to point candidates who don't yet hold a given document
+const WWCC_LINKS = {
+  ACT: 'https://www.accesscanberra.act.gov.au/s/article/working-with-vulnerable-people-wwvp-registration',
+  NSW: 'https://www.service.nsw.gov.au/transaction/apply-for-a-working-with-children-check',
+  NT:  'https://nt.gov.au/employ/for-businesses-and-employers/working-with-children-clearance-ochre-card',
+  QLD: 'https://www.qld.gov.au/law/laws-regulated-industries-and-accountability/queensland-laws-and-regulations/regulated-industries-and-licensing/blue-card/applications/apply',
+  SA:  'https://www.sa.gov.au/topics/rights-and-law/rights-and-responsibilities/screening-checks/apply-for-a-screening-check',
+  TAS: 'https://www.service.tas.gov.au/services/education-and-skills/working-with-vulnerable-people-including-children/apply-for-registration-to-work-with-vulnerable-people/',
+  VIC: 'https://www.workingwithchildren.vic.gov.au/',
+  WA:  'https://www.wa.gov.au/organisation/department-of-communities/working-children-check-application-and-renewal-process',
+};
+const WWCC_LABEL = {
+  ACT: 'Working with Vulnerable People (WWVP) Registration',
+  NSW: 'Working with Children Check (WWCC)',
+  NT:  'Working with Children Clearance (Ochre Card)',
+  QLD: 'Working with Children Check (Blue Card)',
+  SA:  'Working with Children Check (WWCC)',
+  TAS: 'Registration to Work with Vulnerable People (RWVP)',
+  VIC: 'Working with Children Check (WWCC)',
+  WA:  'Working with Children (WWC) Check',
+};
+
+const LINKS = {
+  ahpra: 'https://www.ahpra.gov.au/Registration.aspx',
+  npc: 'https://www.afp.gov.au/our-services/national-police-checks',
+  vevo: 'https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/check-conditions-online',
+  cpd: 'https://www.ranzcp.org/membership/continuing-professional-development-cpd',
+};
+
+let state = {
+  jurisdiction: null,
+  specType: 'specialist',
+  docs: {},          // docId -> { file: File|null, alreadySent: bool }
+};
+
+/* ---------------- BUILD DOC LIST FOR A STATE ---------------- */
+
+function buildDocList(jurisdiction, specType) {
+  const rule = STATE_RULES[jurisdiction];
+  const refCount = typeof rule.refs === 'object' ? rule.refs[specType] : rule.refs;
+
+  const docs = [
+    {
+      id: 'ahpra', name: 'AHPRA Registration', tag: 'Mandatory',
+      note: 'Current AHPRA registration certificate or printout.',
+      link: LINKS.ahpra, linkText: 'Check / print your AHPRA registration'
+    },
+    {
+      id: 'resume', name: 'Current Resume', tag: 'Mandatory',
+      note: 'Your most up-to-date CV.'
+    },
+    {
+      id: 'refs', name: `Reference Checks (${refCount} required)`, tag: 'Mandatory',
+      note: `${jurisdiction} requires ${refCount} reference check${refCount > 1 ? 's' : ''} for ${specType === 'specialist' ? 'specialists' : 'non-specialists'}. Upload completed reference forms, or contact details if Cydney needs to follow these up directly.`
+    },
+    {
+      id: 'degree', name: 'Certified Copy of Primary Medical Degree', tag: 'Mandatory',
+      note: 'Certified copy — a JP, solicitor, or police officer can certify this for you.'
+    },
+    {
+      id: 'fellowship', name: 'Certified Copy of Fellowship / Specialist Certification', tag: 'Specialists only',
+      note: 'Only required if you hold specialist/fellowship status.'
+    },
+    {
+      id: 'indemnity', name: 'Medical Indemnity', tag: 'Mandatory',
+      note: 'Current certificate of currency from your indemnity insurer.'
+    },
+    {
+      id: 'vevo', name: 'VEVO Check', tag: 'If required',
+      note: 'Only required if you are not an Australian citizen. Confirms your visa work conditions.',
+      link: LINKS.vevo, linkText: 'Check visa conditions (VEVO)'
+    },
+    {
+      id: 'id100', name: 'Certified Copies of 100 Points of ID', tag: 'Mandatory',
+      note: 'E.g. passport + driver licence, certified by a JP, solicitor, or police officer.'
+    },
+    {
+      id: 'cpd', name: 'Evidence of CPD', tag: 'Specialists only',
+      note: 'RANZCP (or equivalent college) continuing professional development record.',
+      link: LINKS.cpd, linkText: 'RANZCP CPD info'
+    },
+    {
+      id: 'vaccinations', name: 'Vaccinations & Immunisations', tag: 'Mandatory',
+      note: 'Immunisation record relevant to clinical placements (e.g. Hep B, MMR, flu, COVID-19 as required by the facility).'
+    },
+    {
+      id: 'npc', name: 'National Police Clearance', tag: 'Mandatory',
+      note: 'Must be recent — most facilities want one issued within the last 12 months.',
+      link: LINKS.npc, linkText: 'Apply for a National Police Check'
+    },
+  ];
+
+  // WWCC — role specific or essential, varies per state
+  docs.push({
+    id: 'wwcc',
+    name: WWCC_LABEL[jurisdiction],
+    tag: rule.wwcc === 'essential' ? 'Mandatory in ' + jurisdiction : 'Role specific',
+    note: rule.wwccNote
+      ? rule.wwccNote
+      : (rule.wwcc === 'essential'
+          ? `${jurisdiction} treats this as essential regardless of role.`
+          : `${jurisdiction} only requires this if your specific role involves contact with children — check with Cydney if unsure.`),
+    link: WWCC_LINKS[jurisdiction],
+    linkText: `Apply for your ${WWCC_LABEL[jurisdiction]}`
+  });
+
+  // BLS — only for states where it's required
+  if (rule.bls) {
+    docs.push({
+      id: 'bls', name: 'Basic Life Support (BLS) Certificate', tag: `Required in ${jurisdiction}`,
+      note: 'Any current life-support certificate is acceptable — your most recent / highest-level cert (e.g. BLS, ALS, APLS).'
+    });
+  }
+
+  return docs;
+}
+
+/* ---------------- STATE SELECTION ---------------- */
+
+const stateGrid = document.getElementById('stateGrid');
+STATES.forEach(s => {
+  const btn = document.createElement('button');
+  btn.className = 'state-btn';
+  btn.type = 'button';
+  btn.innerHTML = `<span class="code">${s.code}</span>`;
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.jurisdiction = s.code;
+    document.getElementById('toStep2').disabled = false;
+  });
+  stateGrid.appendChild(btn);
+});
+
+document.querySelectorAll('#specialistToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#specialistToggle button').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.specType = btn.dataset.val;
+  });
+});
+
+/* ---------------- NAVIGATION ---------------- */
+
+function showStep(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('step'+i).classList.toggle('hidden', i !== n);
+  });
+  document.getElementById('progressPill').textContent = `Step ${Math.min(n,3)} of 3`;
+  [1,2,3].forEach(i => {
+    document.getElementById('seg'+i).classList.toggle('active', i <= n);
+  });
+}
+
+document.getElementById('toStep2').addEventListener('click', () => {
+  renderDocStep();
+  showStep(2);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('backTo1').addEventListener('click', () => {
+  showStep(1);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('backTo2').addEventListener('click', () => {
+  showStep(2);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('toStep3').addEventListener('click', () => {
+  showStep(3);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ---------------- RENDER DOC CHECKLIST ---------------- */
+
+function renderDocStep() {
+  const j = state.jurisdiction;
+  document.getElementById('step2Sub').textContent =
+    `Showing requirements for ${j} (${state.specType === 'specialist' ? 'specialist' : 'non-specialist'}). Upload what you have, or tick "already sent" if Cydney already has it.`;
+
+  const docs = buildDocList(j, state.specType);
+  const container = document.getElementById('docListContainer');
+  container.innerHTML = '';
+
+  docs.forEach(doc => {
+    if (!state.docs[doc.id]) state.docs[doc.id] = { file: null, alreadySent: false };
+
+    const item = document.createElement('div');
+    item.className = 'doc-item';
+    item.id = 'doc-' + doc.id;
+
+    item.innerHTML = `
+      <div class="doc-head">
+        <div>
+          <span class="doc-name">${doc.name}<span class="req-tag">${doc.tag}</span></span>
+          <div class="doc-note">${doc.note || ''}</div>
+        </div>
+        <span class="status-chip missing" id="chip-${doc.id}">Missing</span>
+      </div>
+      <div class="doc-actions">
+        <label class="file-label">
+          &#128206; Choose file
+          <input type="file" id="file-${doc.id}">
+        </label>
+        <span class="file-chosen" id="filename-${doc.id}"></span>
+        <label class="already-sent">
+          <input type="checkbox" id="sent-${doc.id}">
+          Already sent this
+        </label>
+        ${doc.link ? `<a class="get-link" href="${doc.link}" target="_blank" rel="noopener">&#8599; ${doc.linkText}</a>` : ''}
+      </div>
+    `;
+    container.appendChild(item);
+
+    document.getElementById(`file-${doc.id}`).addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      state.docs[doc.id].file = f || null;
+      document.getElementById(`filename-${doc.id}`).textContent = f ? f.name : '';
+      updateDocStatus(doc.id);
+    });
+
+    document.getElementById(`sent-${doc.id}`).addEventListener('change', (e) => {
+      state.docs[doc.id].alreadySent = e.target.checked;
+      updateDocStatus(doc.id);
+    });
+  });
+
+  updateSummary(docs);
+}
+
+function updateDocStatus(docId) {
+  const d = state.docs[docId];
+  const item = document.getElementById('doc-' + docId);
+  const chip = document.getElementById('chip-' + docId);
+  const complete = !!d.file || d.alreadySent;
+  item.classList.toggle('complete', complete);
+  chip.textContent = complete ? (d.alreadySent ? 'Already sent' : 'Uploaded') : 'Missing';
+  chip.className = 'status-chip ' + (complete ? 'done' : 'missing');
+  updateSummary(buildDocList(state.jurisdiction, state.specType));
+}
+
+function updateSummary(docs) {
+  const total = docs.length;
+  const done = docs.filter(d => {
+    const rec = state.docs[d.id];
+    return rec && (rec.file || rec.alreadySent);
+  }).length;
+  document.getElementById('summaryBar').innerHTML =
+    `<span>Checklist progress</span><span class="count">${done} / ${total} ready</span>`;
+}
+
+/* ---------------- SUBMIT ---------------- */
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('candEmail').value.trim();
+  const errEl = document.getElementById('submitError');
+  errEl.textContent = '';
+
+  if (!firstName || !lastName || !email) {
+    errEl.textContent = 'Please fill in your first name, last name, and email before sending.';
+    return;
+  }
+
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span class="spinner"></span> Sending...';
+
+  try {
+    // ===================================================================
+    // SCRIPT_URL is set in config.js — paste your deployed Apps Script
+    // Web App URL there after following the setup guide.
+    // ===================================================================
+    if (typeof SCRIPT_URL === 'undefined' || !SCRIPT_URL) {
+      throw new Error('Submission endpoint is not configured yet.');
+    }
+
+    const docs = buildDocList(state.jurisdiction, state.specType);
+    const formData = new FormData();
+    formData.append('firstName', firstName);
+    formData.append('lastName', lastName);
+    formData.append('email', email);
+    formData.append('phone', document.getElementById('candPhone').value.trim());
+    formData.append('jurisdiction', state.jurisdiction);
+    formData.append('specType', state.specType);
+
+    const checklistSummary = [];
+    docs.forEach(doc => {
+      const rec = state.docs[doc.id];
+      const fileField = 'file_' + doc.id;
+      let status = 'Missing';
+      if (rec.file) {
+        formData.append(fileField, rec.file, rec.file.name);
+        status = 'Uploaded: ' + rec.file.name;
+      } else if (rec.alreadySent) {
+        status = 'Already sent (on file with Cydney)';
+      }
+      checklistSummary.push(`${doc.name}: ${status}`);
+    });
+    formData.append('checklistSummary', checklistSummary.join('\n'));
+
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: formData });
+    if (!res.ok) throw new Error('Network response was not ok');
+
+    showStep(4);
+    window.scrollTo({top:0, behavior:'smooth'});
+  } catch (err) {
+    console.error(err);
+    errEl.textContent = "Something went wrong sending your documents. Please try again, or email them directly to Cydney.Hughes@healthcareaustralia.com.au";
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send to Cydney at HCA';
+  }
+});
+</script>
+<script src="config.js"></script>
+</body>
+</html>
